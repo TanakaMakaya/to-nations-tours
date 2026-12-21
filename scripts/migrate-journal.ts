@@ -11,7 +11,6 @@
  */
 import 'dotenv/config'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createElement, type ComponentType } from 'react'
@@ -71,7 +70,10 @@ async function loadArticle(slug: string): Promise<ComponentType> {
       .replace(/^import Image from ["']next\/image["'];?$/m, '')
       .replace(/^import Link from ["']next\/link["'];?$/m, '')
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'journal-'))
+  // Must live inside the project so `react` resolves from node_modules.
+  const cacheRoot = path.join(process.cwd(), 'node_modules', '.cache')
+  fs.mkdirSync(cacheRoot, { recursive: true })
+  const dir = fs.mkdtempSync(path.join(cacheRoot, 'journal-'))
   const target = path.join(dir, file)
   fs.writeFileSync(target, patched)
 

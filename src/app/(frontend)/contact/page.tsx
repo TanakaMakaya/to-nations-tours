@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import BookingForm from "@/components/BookingForm";
+import { getContactDetails } from "@/lib/siteSettings";
 
 type ContactPageProps = {
   searchParams: Promise<{
@@ -14,6 +15,7 @@ export default async function ContactPage({
   searchParams,
 }: ContactPageProps) {
   const { trip } = await searchParams;
+  const contact = await getContactDetails();
 
   let selectedTrip = "";
 
@@ -76,37 +78,33 @@ export default async function ContactPage({
             <div>
               <p className="text-sm text-white/45">Email</p>
               <a
-                href="mailto:info@tonationstours.com"
+                href={`mailto:${contact.email}`}
                 className="mt-1 block hover:text-white"
               >
-                info@tonationstours.com
+                {contact.email}
               </a>
             </div>
 
             <div>
               <p className="text-sm text-white/45">Phone</p>
               <a
-                href="tel:+27814372766"
+                href={`tel:${contact.phoneLink}`}
                 className="mt-1 block hover:text-white"
               >
-                +27 65 166 5033
+                {contact.phone}
               </a>
             </div>
 
             <div>
               <p className="text-sm text-white/45">Office</p>
-              <p className="mt-1 leading-7">
-                60 Meppen Rd
-                <br />
-                Germiston, 1401
-                <br />
-                South Africa
+              <p className="mt-1 whitespace-pre-line leading-7">
+                {contact.address}
               </p>
             </div>
           </div>
 
           <a
-            href="https://wa.me/27651665033?text=Hello%20To%20Nations%20Tours,%20I%20would%20like%20help%20planning%20a%20journey."
+            href={`https://wa.me/${contact.whatsappNumber}?text=Hello%20To%20Nations%20Tours,%20I%20would%20like%20help%20planning%20a%20journey.`}
             target="_blank"
             rel="noreferrer"
             className="mt-8 block rounded-full border border-white/25 px-6 py-4 text-center font-semibold transition hover:bg-white/10"

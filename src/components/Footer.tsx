@@ -2,6 +2,7 @@ import Link from "next/link";
 import config from "@payload-config";
 import { getPayload } from "payload";
 import type { SiteSetting } from "@/payload-types";
+import { CONTACT_DEFAULTS } from "@/lib/contactDefaults";
 
 export default async function Footer() {
   const payload = await getPayload({ config });
@@ -12,13 +13,12 @@ export default async function Footer() {
   });
 
   const siteName = settings.siteName || "To Nations Tours";
-  const email = settings.contact?.email || "info@tonationstours.com";
-  const phone = settings.contact?.phone || "+27 65 166 5033";
+  const email = settings.contact?.email || CONTACT_DEFAULTS.email;
+  const phone = settings.contact?.phone || CONTACT_DEFAULTS.phone;
   const phoneLink = phone.replace(/[^\d+]/g, "");
 
   const address =
-    settings.contact?.address ||
-    "60 Meppen Rd\nGermiston, 1401\nGauteng, South Africa";
+    settings.contact?.address || CONTACT_DEFAULTS.address;
 
   const footerText =
     settings.footerText || `© ${new Date().getFullYear()} · ${siteName}`;

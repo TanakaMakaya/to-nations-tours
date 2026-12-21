@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import JournalPreview from "@/components/JournalPreview";
 import LivePreviewRefresh from "@/components/LivePreviewRefresh";
+import { getContactDetails } from "@/lib/siteSettings";
 
 const metadataBase = new URL("https://www.tonationstours.com");
 
@@ -86,11 +87,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const contact = await getContactDetails();
+
   return (
     <html lang="en">
       <body>
@@ -103,7 +106,7 @@ export default function RootLayout({
 
         <Footer />
 
-        <Chatbot />
+        <Chatbot contact={contact} />
 
         <SpeedInsights />
       </body>

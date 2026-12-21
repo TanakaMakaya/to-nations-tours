@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import NavLink from "@/components/layout/NavLink";
 import type { SiteSetting } from "@/payload-types";
+import { CONTACT_DEFAULTS } from "@/lib/contactDefaults";
 
 type NavbarClientProps = {
   settings: SiteSetting;
@@ -36,8 +37,8 @@ export default function NavbarClient({
       : "/images/logo1.png";
 
   const siteName = settings.siteName || "To Nations Tours";
-  const email = settings.contact?.email || "info@tonationstours.com";
-  const phone = settings.contact?.phone || "+27 81 437 2766";
+  const email = settings.contact?.email || CONTACT_DEFAULTS.email;
+  const phone = settings.contact?.phone || CONTACT_DEFAULTS.phone;
   const phoneLink = phone.replace(/[^\d+]/g, "");
 
   return (
