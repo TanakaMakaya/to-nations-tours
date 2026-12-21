@@ -1,9 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { journalArticles } from "@/data/journeys/journal/journal";
+import {
+  formatArticleDate,
+  formatReadTime,
+  getPublishedArticles,
+  heroImageUrl,
+} from "@/lib/journal";
 
-export default function JournalPreview() {
-  const featuredArticles = journalArticles.slice(0, 3);
+export default async function JournalPreview() {
+  const featuredArticles = await getPublishedArticles({ limit: 3 });
+
+  if (featuredArticles.length === 0) return null;
 
   return (
     <section className="bg-white py-24">
@@ -33,12 +40,14 @@ export default function JournalPreview() {
               className="group overflow-hidden rounded-3xl bg-[#f8fafc] shadow-lg transition hover:-translate-y-2"
             >
               <div className="relative h-64 overflow-hidden">
-                <Image
-                  src={article.heroImage}
-                  alt={article.title}
-                  fill
-                  className="object-cover duration-700 group-hover:scale-110"
-                />
+                {heroImageUrl(article) && (
+                  <Image
+                    src={heroImageUrl(article)!}
+                    alt={article.title}
+                    fill
+                    className="object-cover duration-700 group-hover:scale-110"
+                  />
+                )}
               </div>
 
               <div className="p-6">
@@ -55,8 +64,8 @@ export default function JournalPreview() {
                 </p>
 
                 <div className="mt-5 flex justify-between text-sm text-slate-500">
-                  <span>{article.date}</span>
-                  <span>{article.readTime}</span>
+                  <span>{formatArticleDate(article.publishedDate)}</span>
+                  <span>{formatReadTime(article.readTimeMinutes)}</span>
                 </div>
               </div>
             </Link>

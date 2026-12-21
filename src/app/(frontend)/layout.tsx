@@ -9,6 +9,7 @@ import Chatbot from "@/components/Chatbot";
 import Footer from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import JournalPreview from "@/components/JournalPreview";
+import LivePreviewRefresh from "@/components/LivePreviewRefresh";
 
 const metadataBase = new URL("https://www.tonationstours.com");
 
@@ -96,6 +97,7 @@ export default function RootLayout({
         <Navbar />
 
         {children}
+        <LivePreviewRefresh />
 
         <JournalPreview />
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { isAdminPreview } from "@/lib/preview";
 import type { Activity, Media, Package } from "@/payload-types";
 import ItineraryAccordion from "@/components/ItineraryAccordion";
 
@@ -59,6 +60,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function JourneyPage({ params }: PageProps) {
   const { slug } = await params;
+  const preview = await isAdminPreview();
   const payload = await getPayload({ config });
 
   const result = await payload.find({
@@ -66,7 +68,7 @@ export default async function JourneyPage({ params }: PageProps) {
     where: {
       and: [
         { slug: { equals: slug } },
-        { status: { equals: "published" } },
+        ...(preview ? [] : [{ status: { equals: "published" as const } }]),
       ],
     },
     depth: 2,

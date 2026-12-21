@@ -1,6 +1,7 @@
 
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { isAdminPreview } from "@/lib/preview";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -59,6 +60,7 @@ export default async function DestinationDetailPage({
   params,
 }: PageProps) {
   const { slug } = await params;
+  const preview = await isAdminPreview();
   const payload = await getPayload({ config });
 
   const destinationResult = await payload.find({
@@ -66,7 +68,7 @@ export default async function DestinationDetailPage({
     where: {
       and: [
         { slug: { equals: slug } },
-        { status: { equals: "published" } },
+        ...(preview ? [] : [{ status: { equals: "published" as const } }]),
       ],
     },
     depth: 2,

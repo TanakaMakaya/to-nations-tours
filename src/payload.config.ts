@@ -14,6 +14,7 @@ import { Media } from './collections/Media'
 import { Destinations } from './collections/Destinations'
 import { Activities } from './collections/Activities'
 import { Packages } from './collections/Packages'
+import { Journal } from './collections/Journal'
 
 import { HomePage } from './globals/HomePage'
 import { AboutPage } from './globals/AboutPage'
@@ -27,6 +28,41 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
+
+    // Live Preview: edit on the left, see the real site page on the right.
+    livePreview: {
+      url: ({ data, collectionConfig, globalConfig }) => {
+        const base = process.env.NEXT_PUBLIC_SERVER_URL || ''
+        const slug = typeof data?.slug === 'string' ? data.slug : ''
+
+        const detailPaths: Record<string, string> = {
+          packages: '/packages',
+          destinations: '/destinations',
+          journal: '/journal',
+        }
+        const globalPaths: Record<string, string> = {
+          'home-page': '/',
+          'about-page': '/about',
+          'site-settings': '/',
+        }
+
+        if (collectionConfig) {
+          const root = detailPaths[collectionConfig.slug]
+          if (!root) return `${base}/`
+          // New, unsaved documents have no slug yet: show the list page.
+          return `${base}${root}${slug ? `/${slug}` : ''}`
+        }
+
+        return `${base}${globalPaths[globalConfig?.slug ?? ''] ?? '/'}`
+      },
+      collections: ['packages', 'destinations', 'journal'],
+      globals: ['home-page', 'about-page', 'site-settings'],
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 375, height: 667 },
+        { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
   },
 
   collections: [
@@ -35,6 +71,7 @@ export default buildConfig({
     Destinations,
     Activities,
     Packages,
+    Journal,
   ],
 
   globals: [
