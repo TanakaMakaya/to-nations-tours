@@ -1,9 +1,18 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { journalArticles } from "@/data/journeys/journal/journal";
+import {
+  formatArticleDate,
+  formatReadTime,
+  getPublishedArticles,
+  heroImageUrl,
+} from "@/lib/journal";
 
-export default function JournalPage() {
+export const dynamic = "force-dynamic";
+
+export default async function JournalPage() {
+  const journalArticles = await getPublishedArticles();
+
   return (
     <main className="bg-[#e4eef7] pt-36 pb-20">
 
@@ -36,12 +45,14 @@ export default function JournalPage() {
 
             <div className="relative h-72 overflow-hidden">
 
-              <Image
-                src={article.heroImage}
-                alt={article.title}
-                fill
-                className="object-cover duration-700 group-hover:scale-110"
-              />
+              {heroImageUrl(article) && (
+                <Image
+                  src={heroImageUrl(article)!}
+                  alt={article.title}
+                  fill
+                  className="object-cover duration-700 group-hover:scale-110"
+                />
+              )}
 
             </div>
 
@@ -61,9 +72,9 @@ export default function JournalPage() {
 
               <div className="mt-6 flex justify-between text-sm text-slate-500">
 
-                <span>{article.date}</span>
+                <span>{formatArticleDate(article.publishedDate)}</span>
 
-                <span>{article.readTime}</span>
+                <span>{formatReadTime(article.readTimeMinutes)}</span>
 
               </div>
 

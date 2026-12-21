@@ -10,13 +10,21 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+export type ChatbotContact = {
+  email: string;
+  phone: string;
+  phoneLink: string;
+  whatsappNumber: string;
+};
+
 type ChatOption = {
   label: string;
   response: string;
   href?: string;
 };
 
-const chatOptions: ChatOption[] = [
+function buildChatOptions(contact: ChatbotContact): ChatOption[] {
+  return [
   {
     label: "View available journeys",
     response:
@@ -50,11 +58,13 @@ const chatOptions: ChatOption[] = [
   {
     label: "View contact details",
     response:
-      "You can call +27 81 437 2766 or email info@tonationstours.com.",
+      `You can call ${contact.phone} or email ${contact.email}.`,
   },
-];
+  ];
+}
 
-export default function Chatbot() {
+export default function Chatbot({ contact }: { contact: ChatbotContact }) {
+  const chatOptions = buildChatOptions(contact);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<ChatOption | null>(null);
 
@@ -180,7 +190,7 @@ export default function Chatbot() {
         {/* Footer actions */}
         <div className="grid grid-cols-2 gap-3 border-t border-slate-100 bg-white p-4">
           <a
-            href="https://wa.me/27814372766?text=Hello%20To%20Nations%20Tours,%20I%20would%20like%20help%20planning%20a%20journey."
+            href={`https://wa.me/${contact.whatsappNumber}?text=Hello%20To%20Nations%20Tours,%20I%20would%20like%20help%20planning%20a%20journey.`}
             target="_blank"
             rel="noreferrer"
             className="rounded-full bg-[#25D366] px-4 py-3 text-center text-sm font-bold text-white transition hover:opacity-90"
@@ -189,7 +199,7 @@ export default function Chatbot() {
           </a>
 
           <a
-            href="tel:+27814372766"
+            href={`tel:${contact.phoneLink}`}
             className="flex items-center justify-center gap-2 rounded-full border border-[#123d70] px-4 py-3 text-sm font-bold text-[#123d70] transition hover:bg-[#123d70] hover:text-white"
           >
             <Phone size={16} />

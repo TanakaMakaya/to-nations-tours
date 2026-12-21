@@ -72,6 +72,7 @@ export interface Config {
     destinations: Destination;
     activities: Activity;
     packages: Package;
+    journal: Journal;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     destinations: DestinationsSelect<false> | DestinationsSelect<true>;
     activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
     packages: PackagesSelect<false> | PackagesSelect<true>;
+    journal: JournalSelect<false> | JournalSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -349,6 +351,69 @@ export interface Package {
   createdAt: string;
 }
 /**
+ * Travel guides and stories shown in the Travel Journal. Only published articles appear on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "journal".
+ */
+export interface Journal {
+  id: number;
+  title: string;
+  /**
+   * Used in the article web address, e.g. "hidden-gems-of-zimbabwe". Lowercase letters, numbers and dashes only.
+   */
+  slug: string;
+  /**
+   * One or two sentences shown on article cards.
+   */
+  excerpt: string;
+  /**
+   * e.g. Travel Guide, Safari Tips, Botswana.
+   */
+  category: string;
+  /**
+   * Shown as "4 min read".
+   */
+  readTimeMinutes: number;
+  /**
+   * Newest articles are shown first.
+   */
+  publishedDate: string;
+  heroImage: number | Media;
+  /**
+   * Use Heading 2 for section titles. Type "/" to insert images, lists, quotes and tables.
+   */
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional dark box shown at the end of the article. Leave the heading empty to hide it.
+   */
+  cta?: {
+    heading?: string | null;
+    text?: string | null;
+    primaryButtonLabel?: string | null;
+    primaryButtonLink?: string | null;
+    secondaryButtonLabel?: string | null;
+    secondaryButtonLink?: string | null;
+  };
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -391,6 +456,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'packages';
         value: number | Package;
+      } | null)
+    | ({
+        relationTo: 'journal';
+        value: number | Journal;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -588,6 +657,33 @@ export interface PackagesSelect<T extends boolean = true> {
         id?: T;
       };
   featured?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "journal_select".
+ */
+export interface JournalSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  excerpt?: T;
+  category?: T;
+  readTimeMinutes?: T;
+  publishedDate?: T;
+  heroImage?: T;
+  content?: T;
+  cta?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        primaryButtonLabel?: T;
+        primaryButtonLink?: T;
+        secondaryButtonLabel?: T;
+        secondaryButtonLink?: T;
+      };
   status?: T;
   updatedAt?: T;
   createdAt?: T;

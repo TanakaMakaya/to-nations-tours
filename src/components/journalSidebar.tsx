@@ -1,17 +1,23 @@
 import Link from "next/link";
 import Image from "next/image";
-import { journalArticles } from "@/data/journeys/journal/journal";
+import {
+  formatReadTime,
+  getPublishedArticles,
+  heroImageUrl,
+} from "@/lib/journal";
 
 interface Props {
   currentSlug: string;
 }
 
-export default function JournalSidebar({
+export default async function JournalSidebar({
   currentSlug,
 }: Props) {
-  const relatedArticles = journalArticles.filter(
-    (article) => article.slug !== currentSlug
-  );
+  const relatedArticles = await getPublishedArticles({
+    excludeSlug: currentSlug,
+  });
+
+  if (relatedArticles.length === 0) return null;
 
   return (
     <aside className="sticky top-32 h-fit">
@@ -27,12 +33,14 @@ export default function JournalSidebar({
             className="group block overflow-hidden rounded-2xl bg-white shadow-md transition hover:-translate-y-1"
           >
             <div className="relative h-40">
-              <Image
-                src={article.heroImage}
-                alt={article.title}
-                fill
-                className="object-cover transition duration-500 group-hover:scale-110"
-              />
+              {heroImageUrl(article) && (
+                <Image
+                  src={heroImageUrl(article)!}
+                  alt={article.title}
+                  fill
+                  className="object-cover transition duration-500 group-hover:scale-110"
+                />
+              )}
             </div>
 
             <div className="p-4">
@@ -45,7 +53,7 @@ export default function JournalSidebar({
               </h4>
 
               <p className="mt-2 text-sm text-slate-500">
-                {article.readTime}
+                {formatReadTime(article.readTimeMinutes)}
               </p>
             </div>
           </Link>
